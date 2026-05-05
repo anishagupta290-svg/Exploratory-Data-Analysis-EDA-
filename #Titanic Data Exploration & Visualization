@@ -1,0 +1,69 @@
+ import pandas as pd
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+from scipy import stats
+
+# 1. [span_0](start_span)Load Data & Initial Inspection[span_0](end_span)
+# Note: Ensure 'titanic.csv' is in your directory or use sns.load_dataset('titanic')
+df = pd.read_csv("titanic.csv") 
+[span_1](start_span)print("Data Shape:", df.shape)[span_1](end_span)
+[span_2](start_span)print("\nData Types: \n", df.dtypes)[span_2](end_span)
+[span_3](start_span)print("\nMissing Values:\n", df.isnull().sum())[span_3](end_span)
+
+# 2. [span_4](start_span)Summary Statistics[span_4](end_span)
+[span_5](start_span)print("\nSummary Stats:\n", df.describe(include='all'))[span_5](end_span)
+
+# 3. [span_6](start_span)Handle Missing Values (Simple Imputation)[span_6](end_span)
+[span_7](start_span)df['Age'].fillna(df['Age'].median(), inplace=True)[span_7](end_span)
+[span_8](start_span)df['Embarked'].fillna(df['Embarked'].mode()[0], inplace=True)[span_8](end_span)
+
+# --- KEY RESPONSIBILITIES & IMPLEMENTATION ---
+
+# 1. [span_9](start_span)Distribution Analysis[span_9](end_span)
+# Numerical Features (Histograms + Boxplots)
+fig, ax = plt.subplots(1, 2, figsize=(12, 5))
+[span_10](start_span)sns.histplot(df['Age'], bins=30, kde=True, ax=ax[0]).set_title('Age Distribution')[span_10](end_span)
+[span_11](start_span)sns.boxplot(x='Pclass', y='Fare', data=df, ax=ax[1]).set_title('Fare by Class')[span_11](end_span)
+plt.show()
+
+# Categorical Features (Countplots)
+plt.figure(figsize=(8, 4))
+[span_12](start_span)sns.countplot(x='Sex', hue='Survived', data=df).set_title('Survival by Gender')[span_12](end_span)
+plt.show()
+
+# 2. [span_13](start_span)Correlation & Relationships[span_13](end_span)
+# Correlation Matrix (Heatmap)
+plt.figure(figsize=(10, 6))
+[span_14](start_span)sns.heatmap(df.corr(numeric_only=True), annot=True, cmap='coolwarm')[span_14](end_span)
+plt.show()
+
+# Cross-Tabulation (Categorical Relationships)
+[span_15](start_span)class_survival = pd.crosstab(df['Pclass'], df['Survived'], normalize='index') * 100[span_15](end_span)
+print("\nSurvival Rate by Class (%):\n", class_survival)
+
+# 3. [span_16](start_span)Outlier Detection[span_16](end_span)
+# Boxplot for Fare Outliers
+plt.figure(figsize=(8, 4))
+[span_17](start_span)sns.boxplot(x=df['Fare']).set_title('Fare Outliers')[span_17](end_span)
+plt.show()
+
+# Z-Score Analysis
+[span_18](start_span)z_scores = np.abs(stats.zscore(df['Fare']))[span_18](end_span)
+[span_19](start_span)outliers = df[z_scores > 3][span_19](end_span)
+[span_20](start_span)print(f"Found {len(outliers)} fare outliers")[span_20](end_span)
+
+# 4. [span_21](start_span)Advanced Visualizations[span_21](end_span)
+# Faceted Analysis
+[span_22](start_span)g = sns.FacetGrid(df, col='Survived', row='Pclass', height=3)[span_22](end_span)
+[span_23](start_span)g.map(sns.histplot, 'Age', bins=20)[span_23](end_span)
+plt.show()
+
+# Pairplot for Multivariate Analysis
+[span_24](start_span)sns.pairplot(df[['Age', 'Fare', 'Parch', 'Survived']], hue='Survived')[span_24](end_span)
+plt.show()
+
+# [span_25](start_span)Pro Tip: Automated EDA[span_25](end_span)
+# from ydata_profiling import ProfileReport 
+# profile = ProfileReport(df, title="Titanic EDA Report")
+# profile.to_file("report.html")
